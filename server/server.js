@@ -152,6 +152,20 @@ function getOptimizedCloudinaryUrl(url, resourceType) {
   return url.replace('/upload/', '/upload/f_auto,q_auto/');
 }
 
+function normalizeStringArray(value) {
+  if (Array.isArray(value)) return value.filter(Boolean).map((item) => String(item).trim()).filter(Boolean);
+  if (!value) return [];
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return normalizeStringArray(parsed);
+    } catch {
+      return value.trim() ? [value.trim()] : [];
+    }
+  }
+  return [];
+}
+
 function uploadToCloudinary(file) {
   ensureCloudinaryConfigured();
 
@@ -192,6 +206,14 @@ function uploadToCloudinary(file) {
 }
 
 function projectPayloadFromBody(body = {}) {
+  const imageUrls = [
+    ...normalizeStringArray(body.image_urls),
+    ...normalizeStringArray(body.media_urls),
+    ...normalizeStringArray(body.image_url)
+  ].filter((url, index, arr) => arr.indexOf(url) === index);
+  const videoUrls = normalizeStringArray(body.video_urls);
+  const coverImage = String(body.image_url || imageUrls[0] || '').trim() || null;
+
   return {
     title: String(body.title || '').trim(),
     client_name: String(body.client_name || '').trim() || null,
@@ -201,10 +223,10 @@ function projectPayloadFromBody(body = {}) {
     year: body.year ? String(body.year).trim() : null,
     description: String(body.description || '').trim() || null,
     progress_percent: Number(body.progress_percent || 0),
-    image_url: body.image_url || null,
-    image_urls: Array.isArray(body.image_urls) ? body.image_urls : [],
-    media_urls: Array.isArray(body.media_urls) ? body.media_urls : Array.isArray(body.image_urls) ? body.image_urls : [],
-    video_urls: Array.isArray(body.video_urls) ? body.video_urls : []
+    image_url: coverImage,
+    image_urls: imageUrls,
+    media_urls: imageUrls,
+    video_urls: videoUrls
   };
 }
 
@@ -331,19 +353,37 @@ app.use('/api/auth/', authLimiter);
 
 // Security: Input Sanitization Middleware (XSS and script injection prevention)
 function sanitizeInput(req, res, next) {
-  const sanitize = (val) => {
+  const urlLikeKeys = new Set([
+    'image_url',
+    'image_urls',
+    'media_urls',
+    'video_urls',
+    'url',
+    'secure_url',
+    'photo_url',
+    'image',
+    'href',
+    'src'
+  ]);
+
+  const sanitize = (val, key = '') => {
     if (typeof val === 'string') {
+      if (urlLikeKeys.has(key) || /^https?:\/\//i.test(val)) {
+        return val.trim();
+      }
       return val
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#x27;')
-        .replace(/\//g, '&#x2F;');
+        .replace(/'/g, '&#x27;');
+    }
+    if (Array.isArray(val)) {
+      return val.map((item) => sanitize(item, key));
     }
     if (typeof val === 'object' && val !== null) {
       for (const key in val) {
-        val[key] = sanitize(val[key]);
+        val[key] = sanitize(val[key], key);
       }
     }
     return val;
@@ -1589,6 +1629,13 @@ app.get('/api/projects', async (req, res) => {
   try {
     const { data: projects, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
     if (error) throw error;
+    console.log('[projects] Fetched project data:', (projects || []).map((project) => ({
+      id: project.id,
+      title: project.title,
+      image_url: project.image_url,
+      image_urls: project.image_urls,
+      media_urls: project.media_urls
+    })));
     return res.status(200).json(projects);
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -1614,6 +1661,7 @@ app.post('/api/admin/upload', verifyToken, verifyAdmin, upload.single('file'), a
     const resourceType = result.resource_type || (req.file.mimetype?.startsWith('video/') ? 'video' : 'image');
     const secureUrl = getOptimizedCloudinaryUrl(result.secure_url, resourceType);
     const publicId = result.public_id;
+    console.log('[media] Uploaded Cloudinary URL:', secureUrl);
     const payload = {
       title: req.body.title || req.file.originalname,
       url: secureUrl,

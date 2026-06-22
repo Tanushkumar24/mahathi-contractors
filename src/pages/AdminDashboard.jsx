@@ -36,6 +36,7 @@ const emptyProjectForm = {
   client_name: '',
   image_url: '',
   image_urls: [],
+  media_urls: [],
   video_urls: []
 };
 
@@ -65,14 +66,21 @@ const emptyServiceForm = {
 };
 
 function normalizeArray(value) {
-  if (Array.isArray(value)) return value;
+  if (Array.isArray(value)) {
+    return value.flatMap(item => normalizeArray(item)).filter(Boolean);
+  }
   if (!value) return [];
   if (typeof value === 'string') {
+    const decoded = value
+      .replace(/&amp;/g, '&')
+      .replace(/&#x2F;/g, '/')
+      .replace(/&#47;/g, '/')
+      .trim();
     try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
+      const parsed = JSON.parse(decoded);
+      return Array.isArray(parsed) ? normalizeArray(parsed) : [];
     } catch {
-      return value ? [value] : [];
+      return decoded ? [decoded] : [];
     }
   }
   return [];
@@ -374,6 +382,9 @@ function ProjectsPage() {
       return;
     }
 
+    const imageUrls = normalizeArray([form.image_url, ...normalizeArray(form.image_urls), ...normalizeArray(form.media_urls)])
+      .filter((url, index, arr) => url && arr.indexOf(url) === index);
+    const videoUrls = normalizeArray(form.video_urls);
     const payload = {
       ...form,
       title: form.title.trim(),
@@ -384,8 +395,10 @@ function ProjectsPage() {
       year: form.year?.toString().trim() || new Date().getFullYear().toString(),
       description: form.description?.trim() || '',
       progress_percent: Number(form.progress_percent || 0),
-      image_urls: normalizeArray(form.image_urls),
-      video_urls: normalizeArray(form.video_urls)
+      image_url: form.image_url || imageUrls[0] || '',
+      image_urls: imageUrls,
+      media_urls: imageUrls,
+      video_urls: videoUrls
     };
 
     console.log('[Admin Projects] Saving project payload:', payload);
@@ -422,7 +435,8 @@ function ProjectsPage() {
     setForm({
         ...emptyProjectForm,
         ...p,
-        image_urls: normalizeArray(p.image_urls || p.media_urls || p.image_url),
+        image_url: p.image_url || normalizeArray(p.image_urls || p.media_urls)[0] || '',
+        image_urls: normalizeArray([p.image_url, ...normalizeArray(p.image_urls), ...normalizeArray(p.media_urls)]),
         video_urls: normalizeArray(p.video_urls)
       });
     setShowForm(true);
@@ -439,7 +453,16 @@ function ProjectsPage() {
         setForm(prev => ({ ...prev, video_urls: [...normalizeArray(prev.video_urls), uploaded.secure_url || uploaded.url] }));
         } else {
           const url = uploaded.secure_url || uploaded.url;
-          setForm(prev => ({ ...prev, image_url: prev.image_url || url, image_urls: [...normalizeArray(prev.image_urls), url] }));
+          console.log('[Admin Projects] Uploaded Cloudinary URL:', url);
+          setForm(prev => {
+            const nextImages = [...normalizeArray(prev.image_urls), url].filter((item, index, arr) => item && arr.indexOf(item) === index);
+            return {
+              ...prev,
+              image_url: prev.image_url || url,
+              image_urls: nextImages,
+              media_urls: nextImages
+            };
+          });
         }
       toast.success('Media uploaded.');
     } catch (err) {

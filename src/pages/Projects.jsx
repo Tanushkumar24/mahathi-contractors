@@ -1,23 +1,41 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin } from 'lucide-react';
+import { MapPin, Tag } from 'lucide-react';
 import SectionHeader from '../components/shared/SectionHeader';
 import api from '@/lib/api';
 
 const categories = ['All', 'Residential', 'Commercial', 'Interior', 'Villa', 'Renovation'];
+const PROJECT_PLACEHOLDER_IMAGE = 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=900&q=80&auto=format&fit=crop';
+
+const decodeMediaUrl = (url) => String(url || '')
+  .replace(/&amp;/g, '&')
+  .replace(/&#x2F;/g, '/')
+  .replace(/&#47;/g, '/')
+  .replace(/&quot;/g, '"')
+  .trim();
 
 const normalizeArray = (value) => {
-  if (Array.isArray(value)) return value;
+  if (Array.isArray(value)) return value.map(decodeMediaUrl).filter(Boolean);
   if (!value) return [];
   if (typeof value === 'string') {
     try {
       const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.map(decodeMediaUrl).filter(Boolean) : [];
     } catch {
-      return value ? [value] : [];
+      const decoded = decodeMediaUrl(value);
+      return decoded ? [decoded] : [];
     }
   }
   return [];
+};
+
+const getProjectImages = (project) => {
+  const urls = [
+    ...normalizeArray(project.image_url),
+    ...normalizeArray(project.image_urls),
+    ...normalizeArray(project.media_urls),
+  ];
+  return urls.filter((url, index) => url && urls.indexOf(url) === index);
 };
 
 export default function Projects() {
@@ -28,18 +46,28 @@ export default function Projects() {
   useEffect(() => {
     api.get('/api/projects')
       .then(res => {
+        console.log('[Projects] Fetched project data:', res.data);
         const normalized = (res.data || []).map(project => {
-          const imageUrls = normalizeArray(project.image_urls || project.media_urls);
+          const imageUrls = getProjectImages(project);
           return {
             ...project,
-            image: project.image_url || imageUrls[0] || '',
+            image: imageUrls[0] || PROJECT_PLACEHOLDER_IMAGE,
             image_urls: imageUrls,
             video_urls: normalizeArray(project.video_urls),
           };
         });
+        console.log('[Projects] Normalized project media:', normalized.map(project => ({
+          id: project.id,
+          title: project.title,
+          image: project.image,
+          image_urls: project.image_urls,
+        })));
         setProjects(normalized);
       })
-      .catch(() => setProjects([]))
+      .catch((err) => {
+        console.error('[Projects] Failed to fetch projects:', err.response?.data || err.message, err);
+        setProjects([]);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -92,24 +120,21 @@ export default function Projects() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.05 }}
                   whileHover={{ y: -5 }}
-                  className="glass rounded-2xl overflow-hidden group"
+                  className="glass group overflow-hidden rounded-2xl border border-white/10 transition-all duration-300 hover:border-blue-400/30 hover:shadow-2xl hover:shadow-blue-950/20"
                 >
-                  <div className="relative h-56 overflow-hidden">
-                    {project.image ? (
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-white/5 text-sm text-white/30">
-                        Project media coming soon
-                      </div>
-                    )}
+                  <div className="relative h-52 w-full overflow-hidden sm:h-56">
+                    <img
+                      src={project.image || PROJECT_PLACEHOLDER_IMAGE}
+                      alt={project.title || 'Mahathi Contractors project'}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.src = PROJECT_PLACEHOLDER_IMAGE;
+                      }}
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E1A] via-transparent to-transparent" />
-                    <div className="absolute top-4 right-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    <div className="absolute right-4 top-4">
+                      <span className={`rounded-full border px-3 py-1 text-xs font-semibold shadow-lg backdrop-blur ${
                         project.status === 'completed'
                           ? 'bg-green-500/20 text-green-400 border border-green-500/30'
                           : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
@@ -118,15 +143,19 @@ export default function Projects() {
                       </span>
                     </div>
                   </div>
-                  <div className="p-5">
-                    <h3 className="text-lg font-semibold text-white font-heading mb-2">{project.title}</h3>
+                  <div className="p-5 sm:p-6">
+                    <h3 className="mb-3 font-heading text-xl font-bold leading-snug text-white">{project.title}</h3>
                     {project.location && (
-                      <div className="flex items-center gap-1 text-xs text-white/40 mb-3">
-                        <MapPin className="w-3 h-3" /> {project.location}
+                      <div className="mb-3 flex items-center gap-2 text-sm text-white/50">
+                        <MapPin className="h-4 w-4 shrink-0 text-amber-300" />
+                        <span className="truncate">{project.location}</span>
                       </div>
                     )}
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-blue-400 font-medium">{project.category}</span>
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 font-semibold text-blue-300">
+                        <Tag className="h-3.5 w-3.5" />
+                        {project.category || 'Construction'}
+                      </span>
                       <span className="text-white/30">{project.video_urls.length ? `${project.video_urls.length} videos` : ''}</span>
                     </div>
                     {project.description && <p className="mt-3 line-clamp-2 text-sm text-white/45">{project.description}</p>}
