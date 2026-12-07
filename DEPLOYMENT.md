@@ -1,5 +1,12 @@
 # Netlify deployment
 
+Published website: https://mahathi-contractors-vijayawada.netlify.app
+
+Netlify project ID: `87555011-3e12-4218-9909-6bd5fa29c0c0`.
+Continuous deployment currently tracks `codex/mobile-login-netlify`.
+The existing GoDaddy domain has not been moved to this deployment.
+Check `/api/health` before relying on database-backed features.
+
 The React website and Express API can run in one Netlify project. The database
 remains in the existing Supabase project, and authentication uses the existing
 Firebase project. A separate always-running Railway service is optional.
@@ -17,6 +24,8 @@ The checked-in `netlify.toml` configures these settings and sends `/api/*`
 requests to the Express function before the React routing fallback. The build
 sets `VITE_API_URL=/`, so browsers use the same origin for the website and API.
 Backend secrets must never use the `VITE_` prefix.
+The build explicitly includes development dependencies so Vite is installed
+even when the runtime environment sets `NODE_ENV=production`.
 
 ## Backend environment
 
