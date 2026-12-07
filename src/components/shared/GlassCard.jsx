@@ -7,9 +7,9 @@ export default function GlassCard({ children, className = '', hover = true, dela
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-30px' }}
-      transition={{ duration: 0.5, delay }}
+      transition={{ duration: 0.5, delay: Math.min(delay, 0.3) }}
       whileHover={hover ? { y: -5, scale: 1.01 } : {}}
-      className={`glass glass-hover rounded-2xl p-6 transition-all duration-500 ${className}`}
+      className={`glass ${hover ? 'glass-hover' : ''} rounded-2xl p-6 transition-colors duration-300 ${className}`}
     >
       {children}
     </motion.div>

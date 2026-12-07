@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Phone, MessageCircle, Mail, MapPin, Clock, Send, ArrowRight } from 'lucide-react';
+import { Phone, MessageCircle, Mail, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import api from '@/lib/api';
 import { toast } from 'sonner';
-import SectionHeader from '../components/shared/SectionHeader';
+import PageIntro from '../components/shared/PageIntro';
 import GlassCard from '../components/shared/GlassCard';
 
 const contactInfo = [
@@ -42,9 +42,9 @@ export default function Contact() {
   return (
     <div className="pt-24">
       <section className="py-20 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/30 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-orange-950/30 to-transparent pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <SectionHeader
+          <PageIntro
             label="Contact Us"
             title="Let's Build Together"
             description="Get in touch for a free consultation or any questions about our services"
@@ -56,13 +56,13 @@ export default function Contact() {
               {contactInfo.map((info, i) => (
                 <GlassCard key={i} delay={i * 0.05} hover={false}>
                   <div className="flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
-                      <info.icon className="w-5 h-5 text-blue-400" />
+                    <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center shrink-0">
+                      <info.icon className="w-5 h-5 text-orange-400" />
                     </div>
-                    <div>
-                      <p className="text-xs text-white/40 mb-0.5">{info.label}</p>
+                    <div className="min-w-0 break-words">
+                      <p className="text-xs text-white/60 mb-0.5">{info.label}</p>
                       {info.href ? (
-                        <a href={info.href} target={info.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="text-sm text-white hover:text-blue-400 transition-colors font-medium">
+                        <a href={info.href} target={info.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="text-sm text-white hover:text-orange-400 transition-colors font-medium">
                           {info.value}
                         </a>
                       ) : (
@@ -76,8 +76,8 @@ export default function Contact() {
               <GlassCard hover={false}>
                 <p className="text-xs uppercase tracking-[0.22em] text-amber-300">Company Profile</p>
                 <h3 className="mt-3 font-heading text-xl font-bold text-white">Simhadri Sampath Kumar</h3>
-                <p className="mt-1 text-sm font-semibold text-blue-300">Founder & Sole Proprietor</p>
-                <p className="mt-3 text-sm leading-6 text-white/45">
+                <p className="mt-1 text-sm font-semibold text-orange-300">Founder & Sole Proprietor</p>
+                <p className="mt-3 text-sm leading-6 text-white/60">
                   20+ years of practical construction experience across civil works, residential projects, renovations, interiors, and reliable site execution.
                 </p>
               </GlassCard>
@@ -90,7 +90,7 @@ export default function Contact() {
                   </Button>
                 </a>
                 <a href="tel:+918688074469" className="block">
-                  <Button className="w-full bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/20 rounded-xl h-12 font-semibold gap-2">
+                  <Button className="w-full bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 border border-orange-500/20 rounded-xl h-12 font-semibold gap-2">
                     <Phone className="w-4 h-4" /> Call Now
                   </Button>
                 </a>
@@ -109,29 +109,33 @@ export default function Contact() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Input
+                      aria-label="Your name"
                       placeholder="Your Name *"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-12 rounded-xl"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-white/60 h-12 rounded-xl"
                     />
                     <Input
+                      type="tel"
+                      aria-label="Phone number"
                       placeholder="Phone Number *"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       required
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-12 rounded-xl"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-white/60 h-12 rounded-xl"
                     />
                   </div>
                   <Input
+                    aria-label="Email address"
                     placeholder="Email Address"
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 h-12 rounded-xl"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/60 h-12 rounded-xl"
                   />
                   <Select value={formData.service_needed} onValueChange={(v) => setFormData({ ...formData, service_needed: v })}>
-                    <SelectTrigger className="bg-white/5 border-white/10 text-white h-12 rounded-xl">
+                    <SelectTrigger aria-label="Service needed" className="bg-white/5 border-white/10 text-white h-12 rounded-xl">
                       <SelectValue placeholder="Select Service Needed" />
                     </SelectTrigger>
                     <SelectContent>
@@ -141,15 +145,16 @@ export default function Contact() {
                     </SelectContent>
                   </Select>
                   <Textarea
+                    aria-label="Tell us about your project"
                     placeholder="Tell us about your project..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl min-h-[120px]"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/60 rounded-xl min-h-[120px]"
                   />
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white border-0 rounded-xl h-12 font-semibold shadow-lg shadow-blue-500/25 gap-2"
+                    className="w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white border-0 rounded-xl h-12 font-semibold shadow-lg shadow-orange-500/25 gap-2"
                   >
                     {submitting ? 'Sending...' : 'Send Message'}
                     <Send className="w-4 h-4" />

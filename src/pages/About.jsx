@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Award, Shield, Users, Target, CheckCircle, Building2, Clock, Heart } from 'lucide-react';
+import { Award, Shield, Users, Target, Building2, Clock, Heart } from 'lucide-react';
 import SectionHeader from '../components/shared/SectionHeader';
+import PageIntro from '../components/shared/PageIntro';
 import AnimatedCounter from '../components/shared/AnimatedCounter';
 import GlassCard from '../components/shared/GlassCard';
 
@@ -33,24 +34,9 @@ export default function About() {
     <div className="pt-24">
       {/* Hero */}
       <section className="py-20 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/30 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-orange-950/30 to-transparent pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl"
-          >
-            <span className="inline-block text-xs font-semibold tracking-[0.2em] uppercase text-blue-400 mb-4 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
-              About MBC
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white font-heading leading-tight">
-              20+ Years of Building <span className="text-gradient">Excellence</span>
-            </h1>
-            <p className="text-lg text-white/40 mt-6 leading-relaxed">
-              Mahathi Building Contractors was founded in Vijayawada in 2020, led by a founder with over two decades of hands-on construction experience. We combine trusted workmanship, modern planning, and transparent execution to deliver quality construction, renovation, interiors, and maintenance services.
-            </p>
-          </motion.div>
+          <PageIntro label="Our story" title={<>Built on experience.<br />Grounded in trust.</>} description="Founded in Vijayawada in 2020, led by a founder with over two decades of hands-on construction experience. We bring practical knowledge, thoughtful planning, and a personal commitment to every space." />
         </div>
       </section>
 
@@ -73,11 +59,11 @@ export default function About() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {values.map((v, i) => (
               <GlassCard key={i} delay={i * 0.08}>
-                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
-                  <v.icon className="w-5 h-5 text-blue-400" />
+                <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4">
+                  <v.icon className="w-5 h-5 text-orange-400" />
                 </div>
                 <h3 className="text-base font-semibold text-white mb-2 font-heading">{v.title}</h3>
-                <p className="text-sm text-white/40 leading-relaxed">{v.desc}</p>
+                <p className="text-sm text-white/60 leading-relaxed">{v.desc}</p>
               </GlassCard>
             ))}
           </div>
@@ -91,17 +77,17 @@ export default function About() {
             <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.28em] text-amber-300">Led by Experience</p>
               <h2 className="font-heading text-3xl font-bold text-white md:text-4xl">Founder & Sole Proprietor</h2>
-              <p className="mt-4 text-sm leading-7 text-white/50">
+              <p className="mt-4 text-sm leading-7 text-white/60">
                 Mahathi Building Contractors is led by Simhadri Sampath Kumar, Founder & Sole Proprietor, who brings over 20 years of practical construction experience in civil works, residential projects, renovations, interiors, and site execution. His focus is on quality workmanship, transparent communication, and reliable project completion.
               </p>
             </motion.div>
             <GlassCard hover={false}>
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-blue-600 text-3xl font-bold text-white shadow-2xl shadow-blue-950/40">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-3xl font-bold text-white shadow-2xl shadow-orange-950/40">
                   SS
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-blue-300">Founder Profile</p>
+                  <p className="text-xs uppercase tracking-[0.22em] text-orange-300">Founder Profile</p>
                   <h3 className="mt-2 font-heading text-2xl font-bold text-white">Simhadri Sampath Kumar</h3>
                   <p className="mt-1 text-sm font-semibold text-amber-300">Founder & Sole Proprietor</p>
                   <div className="mt-4 grid gap-2 sm:grid-cols-3">
@@ -131,14 +117,14 @@ export default function About() {
                 className="flex gap-6 mb-8 last:mb-0"
               >
                 <div className="flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                    <span className="text-xs font-bold text-blue-400">{m.year}</span>
+                  <div className="w-12 h-12 rounded-full bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-bold text-orange-400">{m.year}</span>
                   </div>
                   {i < milestones.length - 1 && <div className="w-px h-full bg-white/5 my-2" />}
                 </div>
                 <div className="pb-8">
                   <h3 className="text-lg font-semibold text-white font-heading">{m.title}</h3>
-                  <p className="text-sm text-white/40 mt-1">{m.desc}</p>
+                  <p className="text-sm text-white/60 mt-1">{m.desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -153,12 +139,12 @@ export default function About() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {team.map((t, i) => (
               <GlassCard key={i} delay={i * 0.1}>
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center mb-4 text-xl font-bold text-white">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center mb-4 text-xl font-bold text-white">
                   {t.name.charAt(0)}
                 </div>
                 <h3 className="text-lg font-semibold text-white font-heading">{t.name}</h3>
-                <p className="text-sm text-blue-400 mt-1">{t.role}</p>
-                <p className="text-sm text-white/40 mt-2">{t.desc}</p>
+                <p className="text-sm text-orange-400 mt-1">{t.role}</p>
+                <p className="text-sm text-white/60 mt-2">{t.desc}</p>
               </GlassCard>
             ))}
           </div>

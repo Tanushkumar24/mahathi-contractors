@@ -25,10 +25,10 @@ const Profile = lazy(() => import('./pages/Profile'));
 
 function LoadingScreen() {
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-[#0A0E1A]">
+    <div className="fixed inset-0 flex items-center justify-center bg-[#151716]">
       <div className="flex flex-col items-center gap-3">
-        <p className="text-sm font-bold text-white font-heading">MBC</p>
-        <div className="w-8 h-8 border-2 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+        <p className="text-sm font-bold tracking-[0.2em] text-white font-heading">MAHATHI</p>
+        <div role="status" aria-label="Loading the website" className="w-8 h-8 border-2 border-orange-300/20 border-t-orange-300 rounded-full animate-spin" />
       </div>
     </div>
   );

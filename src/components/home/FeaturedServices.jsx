@@ -1,57 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Home, Paintbrush, Droplets, Zap, Sofa, Hammer, Grid3X3, Shield } from 'lucide-react';
+import { ArrowUpRight, Home, Paintbrush, Droplets, Zap, Sofa, Hammer } from 'lucide-react';
 import SectionHeader from '../shared/SectionHeader';
-import GlassCard from '../shared/GlassCard';
 
 const services = [
-  { name: 'House Construction', icon: Home, desc: 'Premium residential construction with modern techniques', slug: 'house-construction' },
-  { name: 'Interior Design', icon: Sofa, desc: 'Transform spaces with elegant & functional interiors', slug: 'interior-design' },
-  { name: 'Painting', icon: Paintbrush, desc: 'Professional interior & exterior painting services', slug: 'painting' },
-  { name: 'Waterproofing', icon: Droplets, desc: 'Complete waterproofing solutions for lasting protection', slug: 'waterproofing' },
-  { name: 'Electrical Works', icon: Zap, desc: 'Smart wiring, lighting, solar & CCTV installations', slug: 'electrical' },
-  { name: 'Flooring', icon: Grid3X3, desc: 'Premium tiles, granite, marble & wooden flooring', slug: 'flooring' },
-  { name: 'Civil Works', icon: Hammer, desc: 'Foundation, RCC, plastering & structural work', slug: 'civil-works' },
-  { name: 'Smart Home', icon: Shield, desc: 'Smart locks, EV chargers, home theatre & automation', slug: 'smart-home' },
+  { name: 'Construction', icon: Home, desc: 'From the first foundation to your final handover. Homes and commercial spaces, built with purpose.', items: 'Residential · Commercial · Villas', image: 'photo-1600585154340-be6161a56a0c' },
+  { name: 'Interiors & renovation', icon: Sofa, desc: 'Give your space a new perspective. Thoughtful layouts, practical details, and finishes that feel like you.', items: 'Interiors · Renovation · Modular kitchens', image: 'photo-1600210492486-724fe5c67fb0' },
+  { name: 'Civil & finishing works', icon: Hammer, desc: 'The details make the difference. Skilled execution for the structure and every surface within it.', items: 'Civil works · Painting · Flooring', image: 'photo-1503387762-592deb58ef4e' },
 ];
-
 export default function FeaturedServices() {
   return (
-    <section className="py-24 relative">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-600/5 rounded-full blur-[150px] pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <SectionHeader
-          label="Our Services"
-          title="What We Build"
-          description="From foundation to finishing — complete construction & renovation solutions"
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {services.map((service, i) => (
-            <GlassCard key={service.slug} delay={i * 0.05}>
-              <Link to={`/services`} className="block group">
-                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4 group-hover:bg-blue-500/20 transition-colors">
-                  <service.icon className="w-5 h-5 text-blue-400" />
-                </div>
-                <h3 className="text-base font-semibold text-white mb-2 font-heading">{service.name}</h3>
-                <p className="text-sm text-white/40 leading-relaxed mb-4">{service.desc}</p>
-                <div className="flex items-center gap-1 text-sm text-blue-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  Learn More <ArrowRight className="w-3 h-3" />
-                </div>
-              </Link>
-            </GlassCard>
-          ))}
-        </div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center mt-10"
-        >
-          <Link to="/services" className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 font-medium transition-colors text-sm group">
-            View All Services <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </motion.div>
+    <section id="services" className="studio-section services-section">
+      <div className="site-container">
+        <div className="section-heading-row"><SectionHeader align="left" label="01 / WHAT WE DO" title={<>One partner.<br /><span className="muted-heading">Every possibility.</span></>} description="Complete construction and home improvement, with care at every stage." /><Link to="/services" className="text-link">All our services <ArrowUpRight size={17} /></Link></div>
+        <div className="service-editorial-grid">{services.map((service, index) => <motion.div key={service.name} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .1 }} transition={{ duration: .6, delay: index * .1 }} className="editorial-service"><Link to="/services" className="service-image-link" aria-label={`Explore ${service.name}`}><img src={`https://images.unsplash.com/${service.image}?auto=format&fit=crop&w=700&q=80`} alt={`${service.name} design inspiration`} loading="lazy" width="700" height="560" /><span className="service-number">0{index + 1}</span><span className="service-arrow"><ArrowUpRight size={22} /></span></Link><div className="service-editorial-copy"><service.icon size={22} strokeWidth={1.4} /><h3><Link to="/services">{service.name}</Link></h3><p>{service.desc}</p><span>{service.items}</span></div></motion.div>)}</div>
+        <div className="specialist-strip"><span>THE FINISHING TOUCHES</span>{[{ icon: Paintbrush, label:'Painting' },{ icon:Droplets, label:'Waterproofing' },{ icon:Zap, label:'Electrical & plumbing' }].map(({icon:Icon,label}) => <Link key={label} to="/services"><Icon size={17} />{label}<ArrowUpRight size={14} /></Link>)}</div>
       </div>
     </section>
   );

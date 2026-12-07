@@ -27,9 +27,9 @@ export default function Profile() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-6"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">Account</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-orange-300">Account</p>
             <h1 className="mt-2 font-heading text-3xl font-bold text-white sm:text-4xl">Profile</h1>
-            <p className="mt-2 text-sm leading-6 text-white/45">
+            <p className="mt-2 text-sm leading-6 text-white/60">
               Manage your Mahathi Contractors account access and quick actions.
             </p>
           </motion.div>
@@ -42,8 +42,8 @@ export default function Profile() {
               className="glass rounded-2xl p-6"
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/15">
-                  <UserCircle className="h-9 w-9 text-blue-300" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-500/15">
+                  <UserCircle className="h-9 w-9 text-orange-300" />
                 </div>
                 <div className="min-w-0">
                   <h2 className="truncate font-heading text-xl font-bold text-white">{displayName}</h2>
@@ -89,13 +89,13 @@ export default function Profile() {
               className="glass rounded-2xl p-6"
             >
               <h2 className="font-heading text-xl font-bold text-white">Quick actions</h2>
-              <p className="mt-2 text-sm leading-6 text-white/45">
+              <p className="mt-2 text-sm leading-6 text-white/60">
                 Access the important pages directly from here.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <Link to="/dashboard">
-                  <Button className="h-12 w-full rounded-xl bg-blue-600 text-white hover:bg-blue-500">
+                  <Button className="h-12 w-full rounded-xl bg-orange-600 text-white hover:bg-orange-500">
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     Dashboard
                   </Button>

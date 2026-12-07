@@ -1,7 +1,10 @@
 import axios from 'axios';
 
-// Backend server URL pointing to Railway app (defaulting to localhost:5000 in development)
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// A production build can use Netlify's same-origin /api routes or an explicit external backend.
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const API_BASE_URL = configuredApiUrl
+  ? configuredApiUrl.replace(/\/+$/, '')
+  : import.meta.env.DEV ? 'http://localhost:5000' : '';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -58,8 +61,9 @@ api.interceptors.response.use(
 
     // Handle session expiration or unauthorized request (401/403)
     if (
+      originalRequest &&
       error.response &&
-      (error.response.status === 401 || error.response.status === 403) &&
+      (error.response.status === 401 || (error.response.status === 403 && error.response.data?.code === 'JWT_VERIFICATION_FAILED')) &&
       !originalRequest._retry
     ) {
       // Avoid infinite loop if refresh request itself fails

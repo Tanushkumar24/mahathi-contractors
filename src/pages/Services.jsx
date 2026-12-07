@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Home, Paintbrush, Droplets, Zap, Sofa, Hammer, Grid3X3, Shield, ArrowRight, Ruler, Wrench } from 'lucide-react';
-import SectionHeader from '../components/shared/SectionHeader';
+import PageIntro from '../components/shared/PageIntro';
 import GlassCard from '../components/shared/GlassCard';
 import api from '@/lib/api';
 import { buildServiceLocationPath, seoLocations, seoServices } from '@/lib/seoData';
@@ -75,9 +74,9 @@ export default function Services() {
   return (
     <div className="pt-24">
       <section className="py-20 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/30 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-orange-950/30 to-transparent pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <SectionHeader
+          <PageIntro
             label="Services"
             title="Complete Construction Solutions"
             description="From foundation to smart home — everything you need under one roof"
@@ -87,12 +86,13 @@ export default function Services() {
           <div className="flex flex-wrap justify-center gap-2 mb-12">
             {categories.map((cat) => (
               <button
+                aria-pressed={activeCategory === cat}
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
                   activeCategory === cat
-                    ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                    : 'text-white/40 hover:text-white/60 hover:bg-white/5 border border-transparent'
+                    ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30'
+                    : 'text-white/60 hover:text-white/60 hover:bg-white/5 border border-transparent'
                 }`}
               >
                 {cat}
@@ -106,26 +106,21 @@ export default function Services() {
               <GlassCard key={service.name} delay={i * 0.03}>
                 <div className="group">
                   <div className="flex items-start justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                      <service.icon className="w-5 h-5 text-blue-400" />
+                    <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center group-hover:bg-orange-500/20 transition-colors">
+                      <service.icon className="w-5 h-5 text-orange-400" />
                     </div>
-                    <span className="text-xs text-blue-400/60 bg-blue-500/5 px-2 py-1 rounded-lg">{service.category}</span>
+                    <span className="text-xs text-orange-400/60 bg-orange-500/5 px-2 py-1 rounded-lg">{service.category}</span>
                   </div>
-                  <h3 className="text-base font-semibold text-white mb-2 font-heading group-hover:text-blue-400 transition-colors">{service.name}</h3>
-                  <p className="text-sm text-white/40 leading-relaxed mb-4">{service.desc || service.description}</p>
+                  <h3 className="text-base font-semibold text-white mb-2 font-heading group-hover:text-orange-400 transition-colors">{service.name}</h3>
+                  <p className="text-sm text-white/60 leading-relaxed mb-4">{service.desc || service.description}</p>
                   {service.approx_price && <p className="mb-4 text-xs font-semibold text-amber-300">{service.approx_price}</p>}
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-white/30">Get free quote →</span>
-                    <span className="text-xs text-blue-400 font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      Know More <ArrowRight className="w-3 h-3" />
-                    </span>
-                  </div>
+                  <p className="text-xs text-white/60">Tell us what your space needs.</p>
                   <div className="mt-4 flex items-center justify-between gap-3">
-                    <Link to={`/book?service=${encodeURIComponent(service.name)}`} className="rounded-lg bg-blue-500/15 px-3 py-2 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/25">
+                    <Link to={`/book?service=${encodeURIComponent(service.name)}`} className="rounded-lg bg-orange-500/15 px-3 py-2 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/25">
                       Book Now
                     </Link>
                     {!service.isCms && (
-                      <Link to={`/services/${service.slug}`} className="text-xs text-blue-400 font-medium flex items-center gap-1 transition hover:text-blue-300">
+                      <Link to={`/services/${service.slug}`} className="text-xs text-orange-400 font-medium flex items-center gap-1 transition hover:text-orange-300">
                         Details <ArrowRight className="w-3 h-3" />
                       </Link>
                     )}
@@ -137,7 +132,7 @@ export default function Services() {
 
           <div className="mt-16 glass rounded-2xl p-6 md:p-8">
             <h2 className="font-heading text-2xl font-bold text-white">Construction services by location</h2>
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-white/45">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-white/60">
               Explore local service pages for Vijayawada and nearby Andhra Pradesh regions. Each page explains the relevant service, local coverage, FAQs, and booking options.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,7 +141,7 @@ export default function Services() {
                   <Link
                     key={`${service.slug}-${location.slug}`}
                     to={buildServiceLocationPath(service.slug, location.slug)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/60 transition hover:border-blue-400/30 hover:text-white"
+                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/60 transition hover:border-orange-400/30 hover:text-white"
                   >
                     {service.label} in {location.name}
                   </Link>
