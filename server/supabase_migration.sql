@@ -173,7 +173,7 @@ ON users FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Allow public read-only of users profiles by matching id" ON users;
 CREATE POLICY "Allow public read-only of users profiles by matching id" 
-ON users FOR SELECT USING (true);
+ON users FOR SELECT TO service_role USING (true);
 
 -- B. Email OTP RLS Policies
 DROP POLICY IF EXISTS "Allow service role full access on email_otps" ON email_otps;

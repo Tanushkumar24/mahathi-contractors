@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Phone, MessageCircle, Calendar, MapPin, Clock, Users, ClipboardList,
-  TrendingUp, Search, ChevronDown, LayoutDashboard, FolderKanban,
-  Star, Settings, LogOut, Menu, X, Mail, UserCheck,
-  Plus, Pencil, Trash2, Eye, BarChart2, CheckCircle2, AlertCircle, Wrench,
+  Search, ChevronDown, LayoutDashboard, FolderKanban,
+  Star, Settings, LogOut, Menu, Mail,
+  Plus, Pencil, Trash2, Eye, CheckCircle2, Wrench,
   Navigation, WifiOff, Upload
 } from 'lucide-react';
 import api from '@/lib/api';
@@ -87,6 +87,9 @@ function normalizeArray(value) {
 }
 
 async function uploadAdminFile(file, meta = {}) {
+  if (import.meta.env.VITE_SERVERLESS_API === 'true' && file.size > 3 * 1024 * 1024) {
+    throw new Error('Please choose a file smaller than 3 MB for this hosting plan.');
+  }
   const formData = new FormData();
   formData.append('file', file);
   Object.entries(meta).forEach(([key, value]) => {

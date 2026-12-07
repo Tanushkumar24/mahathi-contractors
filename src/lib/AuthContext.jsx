@@ -1,61 +1,51 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import api from './api';
+import { createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { auth } from '../firebase';
-import {
-  createUserWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile
-} from 'firebase/auth';
+import api from './api';
 
 const AuthContext = createContext();
+const pendingProfileKey = 'mbc_pending_profile';
+const verificationError = () => Object.assign(new Error('Open the verification link in your email, then return here to continue.'), { code: 'EMAIL_NOT_VERIFIED' });
+function readPendingProfile(email) {
+  try {
+    const profile = JSON.parse(sessionStorage.getItem(pendingProfileKey) || '{}');
+    return profile.email === email ? profile : {};
+  } catch {
+    return {};
+  }
+}
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-  const [isLoadingPublicSettings, setIsLoadingPublicSettings] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [authError, setAuthError] = useState(null);
 
   useEffect(() => {
+    // Remove credentials saved by the previous signup implementation.
+    Object.keys(localStorage).filter(key => key.startsWith('mbc_pending_signup_')).forEach(key => localStorage.removeItem(key));
     checkAppState();
   }, []);
 
   const checkAppState = async () => {
     const token = localStorage.getItem('mbc_jwt_token');
-    const storedUser = localStorage.getItem('mbc_user_session');
-
-    if (!token || !storedUser) {
-      setUser(null);
-      setIsAuthenticated(false);
+    if (!token) {
       setIsLoadingAuth(false);
       setAuthChecked(true);
       return;
     }
-
     try {
-      setUser(JSON.parse(storedUser));
+      const response = await api.get('/api/auth/me');
+      setUser(response.data);
       setIsAuthenticated(true);
-
-      const res = await api.get('/api/auth/me');
-      const freshUser = res.data;
-
-      setUser(freshUser);
-      localStorage.setItem('mbc_user_session', JSON.stringify(freshUser));
-    } catch (err) {
-      console.error('Session verification failed, logging out...', err);
+      localStorage.setItem('mbc_user_session', JSON.stringify(response.data));
+      setAuthError(null);
+    } catch {
       localStorage.removeItem('mbc_jwt_token');
       localStorage.removeItem('mbc_user_session');
       setUser(null);
       setIsAuthenticated(false);
-
-      const publicPaths = ['/login', '/about', '/services', '/projects', '/reviews', '/contact', '/book', '/'];
-      if (!publicPaths.includes(window.location.pathname) && !window.location.pathname.startsWith('/services/')) {
-        setAuthError({ type: 'auth_required', message: 'Authentication expired.' });
-      }
     } finally {
       setIsLoadingAuth(false);
       setAuthChecked(true);
@@ -63,152 +53,70 @@ export const AuthProvider = ({ children }) => {
   };
 
   const completeFirebaseLogin = async (firebaseUser, profile = {}) => {
+    if (!firebaseUser.emailVerified) throw verificationError();
     try {
-      const firebaseToken = await firebaseUser.getIdToken();
-      const payload = Object.keys(profile).length > 0
-        ? { firebaseToken, profile }
-        : { firebaseToken };
-      const res = await api.post('/api/auth/firebase-login', payload);
-      const { token, user: loggedUser } = res.data;
-
-      if (token && loggedUser) {
-        const mergedUser = {
-          ...loggedUser,
-          name: loggedUser.name || profile.name || firebaseUser.displayName || '',
-          email: loggedUser.email || firebaseUser.email || '',
-          mobile_number: loggedUser.mobile_number || profile.mobileNumber || '',
-        };
-        localStorage.setItem('mbc_jwt_token', token);
-        localStorage.setItem('mbc_user_session', JSON.stringify(mergedUser));
-        setUser(mergedUser);
-        setIsAuthenticated(true);
-        setAuthError(null);
-        return mergedUser;
-      }
-      throw new Error('Login failed. Please try again.');
-    } catch (err) {
-      const backendError = err.response?.data;
-      const errorMsg = backendError?.details
-        ? `${backendError.error || 'Login failed.'} ${backendError.details}`
-        : backendError?.error || 'Login failed. Please try again.';
-      const wrappedError = new Error(errorMsg);
-      wrappedError.code = backendError?.code;
-      throw wrappedError;
+      const firebaseToken = await firebaseUser.getIdToken(true);
+      const { data } = await api.post('/api/auth/firebase-login', { firebaseToken, profile });
+      if (!data.token || !data.user) throw new Error('The sign-in response was incomplete. Please try again.');
+      localStorage.setItem('mbc_jwt_token', data.token);
+      localStorage.setItem('mbc_user_session', JSON.stringify(data.user));
+      sessionStorage.removeItem(pendingProfileKey);
+      setUser(data.user);
+      setIsAuthenticated(true);
+      setAuthChecked(true);
+      setAuthError(null);
+      return data.user;
+    } catch (error) {
+      if (!error.response) throw error;
+      throw Object.assign(new Error(error.response.data?.error || 'Could not finish signing in. Please try again.'), { code: error.response.data?.code });
     }
-  };
-
-  const loginWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    return completeFirebaseLogin(result.user);
-  };
-
-  const sendEmailOtp = async ({ email, name }) => {
-    const normalizedEmail = email.trim().toLowerCase();
-    const payload = {
-      email: normalizedEmail,
-      name: name || normalizedEmail.split('@')[0]
-    };
-    console.log('[Auth] Calling /api/auth/send-email-otp:', payload);
-    try {
-      const res = await api.post('/api/auth/send-email-otp', payload);
-      console.log('[Auth] Email OTP response:', res.data);
-      console.log('[Auth] Email OTP backend markers:', {
-        emailProvider: res.data?.emailProvider || res.headers?.['x-email-provider'],
-        sender: res.data?.sender || res.headers?.['x-email-sender'],
-        emailVersion: res.data?.emailVersion || res.headers?.['x-backend-email-version']
-      });
-    } catch (err) {
-      console.error('[Auth] Email OTP request failed:', err.response?.data || err.message, {
-        emailProvider: err.response?.data?.emailProvider || err.response?.headers?.['x-email-provider'],
-        sender: err.response?.data?.sender || err.response?.headers?.['x-email-sender'],
-        emailVersion: err.response?.data?.emailVersion || err.response?.headers?.['x-backend-email-version']
-      }, err);
-      if (err.code === 'ECONNABORTED') {
-        throw new Error('Email service is taking too long. Please try again.');
-      }
-      throw new Error(err.response?.data?.error || err.response?.data?.details || err.message || 'Failed to send verification email.');
-    }
-    return { email: normalizedEmail };
-  };
-
-  const verifyEmailOtp = async ({ email, otp }) => {
-    const normalizedEmail = email.trim().toLowerCase();
-    await api.post('/api/auth/verify-email-otp', {
-      email: normalizedEmail,
-      otp
-    });
-    return { email: normalizedEmail };
   };
 
   const loginWithEmail = async (email, password) => {
     const normalizedEmail = email.trim().toLowerCase();
     const result = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+    return completeFirebaseLogin(result.user, readPendingProfile(normalizedEmail));
+  };
 
-    try {
-      const user = await completeFirebaseLogin(result.user);
-      localStorage.removeItem(`mbc_pending_signup_${normalizedEmail}`);
-      return user;
-    } catch (err) {
-      if (err.code === 'EMAIL_NOT_VERIFIED') {
-        await sendEmailOtp({
-          email: normalizedEmail,
-          name: result.user.displayName || normalizedEmail.split('@')[0]
-        });
-        await signOut(auth).catch(() => {});
-      }
-      throw err;
-    }
+  const loginWithGoogle = async () => {
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    return completeFirebaseLogin(result.user, readPendingProfile(result.user.email));
   };
 
   const createAccount = async ({ fullName, email, password, mobileNumber }) => {
     const normalizedEmail = email.trim().toLowerCase();
-    console.log('[Auth] Create account started:', {
-      fullName,
-      email: normalizedEmail,
-      mobileNumber,
-      hasPassword: Boolean(password)
-    });
-    await sendEmailOtp({ email: normalizedEmail, name: fullName });
-    localStorage.setItem(`mbc_pending_signup_${normalizedEmail}`, JSON.stringify({
-      name: fullName,
-      mobileNumber,
-      password
-    }));
-    return { otpSent: true, email: normalizedEmail };
-  };
-
-  const verifySignupOtp = async ({ email, otp }) => {
-    const normalizedEmail = email.trim().toLowerCase();
-    await verifyEmailOtp({ email: normalizedEmail, otp });
-
-    const pendingProfile = JSON.parse(localStorage.getItem(`mbc_pending_signup_${normalizedEmail}`) || '{}');
-    if (!pendingProfile.password) {
-      throw new Error('Signup details expired. Please create your account again.');
+    const result = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+    await updateProfile(result.user, { displayName: fullName });
+    // Only non-credential profile fields survive a refresh in this tab.
+    sessionStorage.setItem(pendingProfileKey, JSON.stringify({ name: fullName, email: normalizedEmail, mobileNumber }));
+    try {
+      await sendEmailVerification(result.user);
+    } catch (error) {
+      throw Object.assign(error, { code: 'VERIFICATION_EMAIL_NOT_SENT' });
     }
-
-    const result = await createUserWithEmailAndPassword(auth, normalizedEmail, pendingProfile.password);
-    await updateProfile(result.user, { displayName: pendingProfile.name });
-    const user = await completeFirebaseLogin(result.user, pendingProfile);
-    localStorage.removeItem(`mbc_pending_signup_${normalizedEmail}`);
-    return user;
+    return { email: normalizedEmail };
   };
 
-  const verifyLoginOtp = async ({ email, otp, password }) => {
-    const normalizedEmail = email.trim().toLowerCase();
-    await verifyEmailOtp({ email: normalizedEmail, otp });
-    const result = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-    return completeFirebaseLogin(result.user);
+  const resendVerification = async () => {
+    if (!auth.currentUser) throw new Error('Sign in with your email and password to request another verification link.');
+    await auth.currentUser.reload();
+    if (auth.currentUser.emailVerified) return { alreadyVerified: true };
+    await sendEmailVerification(auth.currentUser);
+    return { sent: true };
+  };
+
+  const finishVerification = async () => {
+    if (!auth.currentUser) throw new Error('Please sign in again to finish email verification.');
+    await auth.currentUser.reload();
+    if (!auth.currentUser.emailVerified) throw verificationError();
+    return completeFirebaseLogin(auth.currentUser, readPendingProfile(auth.currentUser.email));
   };
 
   const logout = async () => {
-    try {
-      await api.post('/api/auth/logout');
-    } catch (err) {
-      console.error('Failed to notify backend on logout:', err);
-    }
+    try { await api.post('/api/auth/logout'); } catch { /* Clear the local session even if the API is temporarily unavailable. */ }
     localStorage.removeItem('mbc_jwt_token');
     localStorage.removeItem('mbc_user_session');
+    sessionStorage.removeItem(pendingProfileKey);
     await signOut(auth).catch(() => {});
     setUser(null);
     setIsAuthenticated(false);
@@ -216,38 +124,11 @@ export const AuthProvider = ({ children }) => {
     window.location.href = '/login';
   };
 
-  const navigateToLogin = () => {
-    window.location.href = '/login';
-  };
-
-  return (
-    <AuthContext.Provider value={{
-      user,
-      isAuthenticated,
-      isLoadingAuth,
-      authError,
-      authChecked,
-      loginWithGoogle,
-      loginWithEmail,
-      createAccount,
-      sendEmailOtp,
-      verifySignupOtp,
-      verifyLoginOtp,
-      logout,
-      navigateToLogin,
-      checkAppState,
-      checkUserAuth: checkAppState,
-      isLoadingPublicSettings
-    }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, isAuthenticated, isLoadingAuth, authChecked, authError, isLoadingPublicSettings: false, loginWithEmail, loginWithGoogle, createAccount, resendVerification, finishVerification, logout, checkAppState, checkUserAuth: checkAppState, navigateToLogin: () => { window.location.href = '/login'; } }}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };

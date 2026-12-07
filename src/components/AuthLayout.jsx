@@ -1,23 +1,7 @@
-import React from "react";
-
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Building2, ArrowUpRight } from 'lucide-react';
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          {Icon && <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-            <Icon className="w-7 h-7 text-primary-foreground" aria-hidden="true" />
-          </div>}
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
-          {subtitle && <p className="text-muted-foreground mt-2">{subtitle}</p>}
-        </div>
-        <div className="bg-card rounded-2xl shadow-sm border border-border p-8">
-          {children}
-        </div>
-        {footer && (
-          <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
-        )}
-      </div>
-    </div>
-  );
+  return <div className="studio-site studio-auth"><div className="auth-story"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85" alt="Warm residential interior design inspiration"/><div className="auth-story-shade"/><Link className="brand-lockup" to="/"><span className="brand-mark"><Building2 size={27} strokeWidth={1.3}/></span><span><strong>MAHATHI</strong><small>BUILDING CONTRACTORS</small></span></Link><div className="auth-story-copy"><span className="eyebrow">YOUR SPACE. YOUR JOURNEY.</span><h2>Good things<br />are taking<br /><span>shape.</span></h2><p>Your projects, bookings, and next steps.<br />All in one place.</p><Link to="/services" className="text-link">Discover what we build <ArrowUpRight size={18}/></Link></div></div><div className="auth-form-side"><Link to="/" className="auth-back"><ArrowLeft size={15}/> Back to the website</Link><motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} className="auth-form-content"><div className="auth-heading">{Icon && <span className="auth-icon"><Icon size={24}/></span>}<p className="eyebrow">WELCOME TO MAHATHI</p><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div><div className="auth-fields">{children}</div>{footer && <p className="auth-form-footer">{footer}</p>}</motion.div><span className="auth-copyright">© {new Date().getFullYear()} Mahathi Building Contractors</span></div></div>;
 }

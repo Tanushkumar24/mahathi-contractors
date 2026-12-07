@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { format } from 'date-fns';
 const statusConfig = {
   pending: { label: 'Pending', color: 'text-yellow-400', bg: 'bg-yellow-500/10', icon: Circle },
-  confirmed: { label: 'Confirmed', color: 'text-blue-400', bg: 'bg-blue-500/10', icon: ArrowUpCircle },
+  confirmed: { label: 'Confirmed', color: 'text-orange-400', bg: 'bg-orange-500/10', icon: ArrowUpCircle },
   in_progress: { label: 'In Progress', color: 'text-purple-400', bg: 'bg-purple-500/10', icon: ArrowUpCircle },
   completed: { label: 'Completed', color: 'text-green-400', bg: 'bg-green-500/10', icon: CheckCircle2 },
   cancelled: { label: 'Cancelled', color: 'text-red-400', bg: 'bg-red-500/10', icon: X },
@@ -43,7 +43,7 @@ export default function Dashboard() {
             <h1 className="text-2xl md:text-3xl font-bold text-white font-heading">
               Welcome back{user?.name ? `, ${user.name.split(' ')[0]}` : ''} 👋
             </h1>
-            <p className="text-white/40 mt-1 text-sm">Track your service bookings</p>
+            <p className="text-white/60 mt-1 text-sm">Track your service bookings</p>
           </motion.div>
 
           {/* Bookings */}
@@ -61,8 +61,8 @@ export default function Dashboard() {
                 <div className="glass rounded-2xl p-12 text-center">
                   <div className="text-5xl mb-4">📋</div>
                   <h3 className="text-lg font-semibold text-white mb-2">No Bookings Yet</h3>
-                  <p className="text-white/40 text-sm mb-6">Book a service and track everything here.</p>
-                  <a href="/book" className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600/20 text-blue-400 border border-blue-500/30 rounded-xl text-sm font-medium hover:bg-blue-600/30 transition-colors">
+                  <p className="text-white/60 text-sm mb-6">Book a service and track everything here.</p>
+                  <a href="/book" className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600/20 text-orange-400 border border-orange-500/30 rounded-xl text-sm font-medium hover:bg-orange-600/30 transition-colors">
                     Book a Service
                   </a>
                 </div>
@@ -87,7 +87,7 @@ export default function Dashboard() {
                                 <StatusIcon className="w-3 h-3" /> {cfg.label}
                               </span>
                             </div>
-                            <div className="flex flex-wrap gap-4 text-xs text-white/40">
+                            <div className="flex flex-wrap gap-4 text-xs text-white/60">
                               {b.date && (
                                 <span className="flex items-center gap-1">
                                   <Calendar className="w-3 h-3" />
@@ -112,13 +112,13 @@ export default function Dashboard() {
                               <MessageCircle className="w-4 h-4 text-green-400" />
                             </a>
                             <a href="tel:+918688074469"
-                              className="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center hover:bg-blue-500/20 transition-colors">
-                              <Phone className="w-4 h-4 text-blue-400" />
+                              className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center hover:bg-orange-500/20 transition-colors">
+                              <Phone className="w-4 h-4 text-orange-400" />
                             </a>
                           </div>
                         </div>
                         {b.notes && (
-                          <p className="text-xs text-white/30 mt-3 pt-3 border-t border-white/5 flex items-start gap-1">
+                          <p className="text-xs text-white/60 mt-3 pt-3 border-t border-white/5 flex items-start gap-1">
                             <FileText className="w-3 h-3 shrink-0 mt-0.5" /> {b.notes}
                           </p>
                         )}

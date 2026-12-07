@@ -309,12 +309,12 @@ export default function Book() {
   return (
     <div className="min-h-screen pt-24">
       <section className="relative overflow-visible py-16">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-950/20 via-slate-950/10 to-blue-950/20 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-950/20 via-slate-950/10 to-orange-950/20 pointer-events-none" />
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 text-center">
+          <div className="booking-intro mb-10 text-center">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">Mahathi Building Contractors</p>
             <h1 className="font-heading text-3xl font-bold text-white md:text-5xl">Book a professional site visit</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-white/50">
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-white/60">
               Share your service, schedule, and location. Guests can book without login and our Vijayawada team will contact you with the next steps.
             </p>
           </div>
@@ -323,7 +323,7 @@ export default function Book() {
             {steps.map((item, index) => (
               <React.Fragment key={item.label}>
                 <div className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${
-                  index <= step ? 'border-blue-500/30 bg-blue-500/15 text-blue-300' : 'border-white/5 text-white/30'
+                  index <= step ? 'border-orange-500/30 bg-orange-500/15 text-orange-300' : 'border-white/5 text-white/60'
                 }`}>
                   <item.icon className="h-3.5 w-3.5" />
                   <span>{item.label}</span>
@@ -357,7 +357,7 @@ export default function Book() {
             {step === 0 && (
               <motion.div key="service" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="glass relative overflow-visible rounded-2xl p-6 md:p-8">
                 <h2 className="font-heading text-2xl font-bold text-white">Select a service</h2>
-                <p className="mb-6 mt-2 text-sm text-white/45">Choose the work category that best matches your requirement.</p>
+                <p className="mb-6 mt-2 text-sm text-white/60">Choose the work category that best matches your requirement.</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {services.map((service) => (
                     <button
@@ -365,7 +365,7 @@ export default function Book() {
                       onClick={() => setBooking({ ...booking, service_name: service })}
                       className={`rounded-xl border p-4 text-left text-sm font-semibold transition ${
                         booking.service_name === service
-                          ? 'border-blue-500/40 bg-blue-500/20 text-blue-300'
+                          ? 'border-orange-500/40 bg-orange-500/20 text-orange-300'
                           : 'border-white/5 bg-white/[0.03] text-white/60 hover:bg-white/[0.07] hover:text-white'
                       }`}
                     >
@@ -379,8 +379,8 @@ export default function Book() {
             {step === 1 && (
               <motion.div key="schedule" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="glass relative overflow-visible rounded-2xl p-6 md:p-8">
                 <h2 className="font-heading text-2xl font-bold text-white">Pick date and time</h2>
-                <p className="mb-6 mt-2 text-sm text-white/45">Select a convenient slot for our team to contact or visit you.</p>
-                <label className="mb-3 block text-xs uppercase tracking-wider text-white/40">Date</label>
+                <p className="mb-6 mt-2 text-sm text-white/60">Select a convenient slot for our team to contact or visit you.</p>
+                <label className="mb-3 block text-xs uppercase tracking-wider text-white/60">Date</label>
                 <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
                   {dates.map((date) => {
                     const dateStr = format(date, 'yyyy-MM-dd');
@@ -389,7 +389,7 @@ export default function Book() {
                         key={dateStr}
                         onClick={() => setBooking({ ...booking, date: dateStr, time_slot: isUpcomingSlot(dateStr, booking.time_slot) ? booking.time_slot : '' })}
                         className={`flex shrink-0 flex-col items-center rounded-xl border px-4 py-3 text-xs transition ${
-                          booking.date === dateStr ? 'border-blue-500/40 bg-blue-500/20 text-blue-300' : 'border-white/5 bg-white/[0.03] text-white/50'
+                          booking.date === dateStr ? 'border-orange-500/40 bg-orange-500/20 text-orange-300' : 'border-white/5 bg-white/[0.03] text-white/60'
                         }`}
                       >
                         <span className="uppercase">{format(date, 'EEE')}</span>
@@ -400,7 +400,7 @@ export default function Book() {
                   })}
                 </div>
 
-                <label className="mb-3 block text-xs uppercase tracking-wider text-white/40">Time</label>
+                <label className="mb-3 block text-xs uppercase tracking-wider text-white/60">Time</label>
                 {isTodayDate(booking.date) && (
                   <p className="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
                     For today, only upcoming time slots are available.
@@ -420,10 +420,10 @@ export default function Book() {
                               disabled={disabled}
                               className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
                                 booking.time_slot === slot
-                                  ? 'border-blue-500/40 bg-blue-500/20 text-blue-300'
+                                  ? 'border-orange-500/40 bg-orange-500/20 text-orange-300'
                                   : disabled
                                     ? 'cursor-not-allowed border-white/5 bg-white/[0.02] text-white/20 line-through'
-                                    : 'border-white/5 bg-white/[0.03] text-white/50 hover:bg-white/[0.07] hover:text-white'
+                                    : 'border-white/5 bg-white/[0.03] text-white/60 hover:bg-white/[0.07] hover:text-white'
                               }`}
                             >
                               {slot}
@@ -440,11 +440,11 @@ export default function Book() {
             {step === 2 && (
               <motion.div key="details" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="glass relative overflow-visible rounded-2xl p-6 md:p-8">
                 <h2 className="font-heading text-2xl font-bold text-white">Your details</h2>
-                <p className="mb-6 mt-2 text-sm text-white/45">No verification code required. We use these details only to coordinate your booking.</p>
+                <p className="mb-6 mt-2 text-sm text-white/60">No verification code required. We use these details only to coordinate your booking.</p>
                 <div className="space-y-4">
-                  <Input placeholder="Full Name *" value={booking.contact_name} onChange={(e) => setBooking({ ...booking, contact_name: e.target.value })} className="h-12 rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/30" />
+                  <Input placeholder="Full Name *" value={booking.contact_name} onChange={(e) => setBooking({ ...booking, contact_name: e.target.value })} className="h-12 rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/60" />
                   <div className="flex h-12 overflow-hidden rounded-xl border border-white/10 bg-white/5">
-                    <span className="flex items-center border-r border-white/10 px-3 text-sm font-semibold text-white/50">+91</span>
+                    <span className="flex items-center border-r border-white/10 px-3 text-sm font-semibold text-white/60">+91</span>
                     <Input
                       placeholder="10 digit mobile number *"
                       type="tel"
@@ -452,7 +452,7 @@ export default function Book() {
                       maxLength={10}
                       value={booking.contact_phone}
                       onChange={(e) => setBooking({ ...booking, contact_phone: cleanMobile(e.target.value) })}
-                      className="h-full rounded-none border-0 bg-transparent text-white placeholder:text-white/30 focus-visible:ring-0"
+                      className="h-full rounded-none border-0 bg-transparent text-white placeholder:text-white/60 focus-visible:ring-0"
                     />
                   </div>
                   <div className="space-y-3">
@@ -461,16 +461,16 @@ export default function Book() {
                       Use Current Location
                     </Button>
                     <div className="relative z-[100] overflow-visible">
-                      <Textarea placeholder="Address / City *" value={booking.address} onChange={(e) => updateAddress(e.target.value)} className="min-h-[90px] rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/30" />
+                      <Textarea placeholder="Address / City *" value={booking.address} onChange={(e) => updateAddress(e.target.value)} className="min-h-[90px] rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/60" />
                       <p className="mt-2 text-xs text-white/35">Select the closest address from suggestions or type manually.</p>
                       {booking.address.trim().length >= 3 && addressSearchStatus !== 'idle' && (
-                        <div className="absolute left-0 right-0 top-full z-[9999] mt-2 max-h-[240px] overflow-y-auto rounded-xl border border-amber-400/20 bg-[#0A0E1A] shadow-2xl shadow-black/50">
-                          {addressLoading && <div className="px-4 py-3 text-xs text-white/40">Searching address...</div>}
+                        <div className="absolute left-0 right-0 top-full z-[9999] mt-2 max-h-[240px] overflow-y-auto rounded-xl border border-amber-400/20 bg-[#151716] shadow-2xl shadow-black/50">
+                          {addressLoading && <div className="px-4 py-3 text-xs text-white/60">Searching address...</div>}
                           {!addressLoading && addressSearchStatus === 'error' && (
                             <div className="px-4 py-3 text-xs text-red-300">Address search failed. Please type manually.</div>
                           )}
                           {!addressLoading && addressSearchStatus === 'done' && addressSuggestions.length === 0 && (
-                            <div className="px-4 py-3 text-xs text-white/45">No address found. Please type manually.</div>
+                            <div className="px-4 py-3 text-xs text-white/60">No address found. Please type manually.</div>
                           )}
                           {!addressLoading && addressSuggestions.map((suggestion) => {
                             const { place, area, city, state } = getAddressParts(suggestion);
@@ -484,7 +484,7 @@ export default function Book() {
                                 className="block w-full border-b border-white/5 px-4 py-3 text-left transition hover:bg-white/5 last:border-0"
                               >
                                 <span className="block text-sm font-semibold text-white/80">{place}</span>
-                                <span className="mt-1 block text-xs text-white/45">{locationLine}</span>
+                                <span className="mt-1 block text-xs text-white/60">{locationLine}</span>
                               </button>
                             );
                           })}
@@ -498,7 +498,7 @@ export default function Book() {
                       </p>
                     )}
                   </div>
-                  <Textarea placeholder="Notes (optional)" value={booking.notes} onChange={(e) => setBooking({ ...booking, notes: e.target.value })} className="min-h-[90px] rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/30" />
+                  <Textarea placeholder="Notes (optional)" value={booking.notes} onChange={(e) => setBooking({ ...booking, notes: e.target.value })} className="min-h-[90px] rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/60" />
                   <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/70">
                     <input
                       type="checkbox"
@@ -515,7 +515,7 @@ export default function Book() {
             {step === 3 && (
               <motion.div key="confirm" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="glass relative overflow-visible rounded-2xl p-6 md:p-8">
                 <h2 className="font-heading text-2xl font-bold text-white">Confirm booking</h2>
-                <p className="mb-6 mt-2 text-sm text-white/45">Review your request before submitting.</p>
+                <p className="mb-6 mt-2 text-sm text-white/60">Review your request before submitting.</p>
                 <div className="space-y-4">
                   {[
                     ['Service', booking.service_name],
@@ -527,7 +527,7 @@ export default function Book() {
                     ['WhatsApp Updates', booking.whatsapp_opt_in ? 'Yes' : 'No'],
                   ].map(([label, value]) => (
                     <div key={label} className="flex items-start justify-between border-b border-white/5 py-3 last:border-0">
-                      <span className="text-sm text-white/40">{label}</span>
+                      <span className="text-sm text-white/60">{label}</span>
                       <span className="max-w-[62%] text-right text-sm font-semibold text-white">{value}</span>
                     </div>
                   ))}
@@ -541,7 +541,7 @@ export default function Book() {
                   <Check className="h-10 w-10 text-green-400" />
                 </div>
                 <h2 className="font-heading text-2xl font-bold text-white">Booking received</h2>
-                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/50">
+                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/60">
                   Our team will contact you shortly to discuss your {booking.service_name} requirement.
                 </p>
               </motion.div>
@@ -554,11 +554,11 @@ export default function Book() {
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
               {step < 3 ? (
-                <Button onClick={() => setStep(step + 1)} disabled={!canProceed()} className="gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-8 font-semibold text-white">
+                <Button onClick={() => setStep(step + 1)} disabled={!canProceed()} className="gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 px-8 font-semibold text-white">
                   Continue <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button onClick={handleSubmit} disabled={submitting} className="gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-8 font-semibold text-white">
+                <Button onClick={handleSubmit} disabled={submitting} className="gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 px-8 font-semibold text-white">
                   {submitting ? 'Submitting...' : 'Confirm Booking'} <Check className="h-4 w-4" />
                 </Button>
               )}

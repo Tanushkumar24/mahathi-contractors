@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, ArrowRight, Phone, MessageCircle, Home, Ruler, Hammer, Wrench, Zap, Grid3X3, Paintbrush, Sofa, Droplets, Shield, Sun, Tv, Car } from 'lucide-react';
+import { Check, ArrowRight, MessageCircle, Home, Ruler, Hammer, Wrench, Zap, Grid3X3, Paintbrush, Sofa, Droplets, Shield, Sun, Tv, Car } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../components/shared/GlassCard';
 
@@ -303,9 +303,9 @@ export default function ServiceDetail() {
       <div className="pt-32 min-h-screen flex flex-col items-center justify-center text-center px-4">
         <div className="text-6xl mb-4">🏗️</div>
         <h1 className="text-2xl font-bold text-white mb-2">Service Not Found</h1>
-        <p className="text-white/40 mb-8">This service page is coming soon.</p>
+        <p className="text-white/60 mb-8">This service page is coming soon.</p>
         <Link to="/services">
-          <Button className="bg-blue-600 hover:bg-blue-500 text-white rounded-xl">
+          <Button className="bg-orange-600 hover:bg-orange-500 text-white rounded-xl">
             View All Services
           </Button>
         </Link>
@@ -321,11 +321,11 @@ export default function ServiceDetail() {
       {/* Hero */}
       <section className="relative h-72 md:h-96 overflow-hidden">
         <img src={service.image} alt={service.name} className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E1A] via-[#0A0E1A]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#151716] via-[#151716]/60 to-transparent" />
         <div className="absolute inset-0 flex items-end">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-10">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-              <span className="inline-block text-xs font-semibold tracking-[0.2em] uppercase text-blue-400 mb-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
+              <span className="inline-block text-xs font-semibold tracking-[0.2em] uppercase text-orange-400 mb-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20">
                 {service.category}
               </span>
               <h1 className="text-3xl md:text-5xl font-bold text-white font-heading">{service.name}</h1>
@@ -342,7 +342,7 @@ export default function ServiceDetail() {
             <div className="lg:col-span-2 space-y-10">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                 <h2 className="text-xl font-bold text-white font-heading mb-3">About This Service</h2>
-                <p className="text-white/50 leading-relaxed text-base">{service.description}</p>
+                <p className="text-white/60 leading-relaxed text-base">{service.description}</p>
               </motion.div>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
@@ -364,13 +364,13 @@ export default function ServiceDetail() {
                 <div className="space-y-4">
                   {service.process.map((step, i) => (
                     <div key={i} className="flex items-start gap-4">
-                      <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center shrink-0 text-blue-400 text-sm font-bold">
+                      <div className="w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0 text-orange-400 text-sm font-bold">
                         {i + 1}
                       </div>
                       <div className="flex-1 pt-1">
                         <p className="text-white/70 text-sm">{step}</p>
                         {i < service.process.length - 1 && (
-                          <div className="w-px h-6 bg-blue-500/10 ml-[-22px] mt-2" />
+                          <div className="w-px h-6 bg-orange-500/10 ml-[-22px] mt-2" />
                         )}
                       </div>
                     </div>
@@ -382,15 +382,15 @@ export default function ServiceDetail() {
             {/* Sidebar */}
             <div className="space-y-5">
               <GlassCard hover={false}>
-                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
-                  <Icon className="w-5 h-5 text-blue-400" />
+                <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5 text-orange-400" />
                 </div>
                 <h3 className="text-lg font-bold text-white font-heading mb-2">Book This Service</h3>
-                <p className="text-sm text-white/40 mb-5 leading-relaxed">
+                <p className="text-sm text-white/60 mb-5 leading-relaxed">
                   Our team will contact you to confirm details and provide a custom quote. No upfront payment required.
                 </p>
                 <Link to={bookingLink} className="block mb-3">
-                  <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white border-0 rounded-xl h-12 font-semibold shadow-lg shadow-blue-500/25 gap-2">
+                  <Button className="w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white border-0 rounded-xl h-12 font-semibold shadow-lg shadow-orange-500/25 gap-2">
                     Book Now — Free Consultation <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
@@ -403,7 +403,7 @@ export default function ServiceDetail() {
 
               {service.related?.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-semibold text-white/50 uppercase tracking-wider mb-3">Related Services</h3>
+                  <h3 className="text-sm font-semibold text-white/60 uppercase tracking-wider mb-3">Related Services</h3>
                   <div className="space-y-2">
                     {service.related.map((rSlug) => {
                       const rel = allServicesList.find(s => s.slug === rSlug);
@@ -411,11 +411,11 @@ export default function ServiceDetail() {
                       const RelIcon = rel.icon;
                       return (
                         <Link key={rSlug} to={`/services/${rSlug}`} className="flex items-center gap-3 glass glass-hover rounded-xl p-3 group">
-                          <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                            <RelIcon className="w-4 h-4 text-blue-400" />
+                          <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center">
+                            <RelIcon className="w-4 h-4 text-orange-400" />
                           </div>
                           <span className="text-sm text-white/60 group-hover:text-white transition-colors">{rel.name}</span>
-                          <ArrowRight className="w-3 h-3 text-white/20 group-hover:text-blue-400 ml-auto transition-colors" />
+                          <ArrowRight className="w-3 h-3 text-white/20 group-hover:text-orange-400 ml-auto transition-colors" />
                         </Link>
                       );
                     })}
